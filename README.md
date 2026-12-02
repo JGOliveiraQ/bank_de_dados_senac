@@ -1,109 +1,134 @@
-# **📚 Modelo de Banco de Dados – Sistema de Cadastro**
+<div align="center">
 
-![Status](https://img.shields.io/badge/status-em%20desenvolvimento-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
-![MySQL](https://img.shields.io/badge/MySQL-8.0-orange)
-![Workbench](https://img.shields.io/badge/Workbench-EER%20Modeling-lightgrey)
+# Banco de Dados — Cafeteria Aroma Café
 
-Este projeto apresenta um **modelo de banco de dados relacional** criado para estudo, utilizando o **MySQL Workbench**.  
-O sistema simula um pequeno cadastro contendo dados pessoais, contatos e endereços — ideal para quem está aprendendo modelagem, chaves primárias e estrangeiras.
+**Modelo relacional em MySQL com DDL, DML e consultas de exemplo.**
 
----
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
+![SQL](https://img.shields.io/badge/SQL-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![Workbench](https://img.shields.io/badge/MySQL_Workbench-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
+![Senac](https://img.shields.io/badge/Senac-000000?style=for-the-badge)
 
-## **📑 Índice**
-1. [Descrição do Projeto](#-descrição-do-projeto)  
-2. [Estrutura do Banco de Dados](#-estrutura-do-banco-de-dados)  
-3. [Modelo Conceitual / DER](#-modelo-conceitual--der)  
-4. [Script SQL](#-script-sql)  
-5. [Como Criar no MySQL Workbench](#-como-criar-no-mysql-workbench)  
-6. [Tecnologias Utilizadas](#-tecnologias-utilizadas)  
-7. [Licença](#-licença)
+</div>
 
----
+## Sobre
 
-## **📝 Descrição do Projeto**
-Este banco de dados foi desenvolvido com foco em **organização, boas práticas e estrutura clara**.  
-Ele é composto por três entidades principais:
+Projeto acadêmico de modelagem de banco de dados relacional para a **Cafeteria Aroma Café**. O script SQL cria o banco, as tabelas, os relacionamentos e dados de exemplo, além de demonstrar consultas, atualizações e exclusões.
 
-- **Pessoas** – dados gerais do usuário  
-- **Contatos** – informações de contato vinculadas a uma pessoa  
-- **Endereços** – dados de localização física relacionados a cada pessoa  
+O objetivo é praticar **DDL**, **DML**, chaves primárias, chaves estrangeiras e consultas com `JOIN`.
 
-O objetivo é fortalecer o entendimento de modelagem relacional e relacionamentos 1:N.
+## Modelo de dados
 
----
+```mermaid
+erDiagram
+    CLIENTES ||--o{ PEDIDOS : faz
+    PEDIDOS ||--o{ ITENS_PEDIDO : contem
+    PRODUTOS ||--o{ ITENS_PEDIDO : compoe
 
-## **🧱 Estrutura do Banco de Dados**
+    CLIENTES {
+        int cliente_id PK
+        varchar nome
+        varchar email
+        varchar telefone
+    }
 
-### **🟦 Tabela: Pessoas**
-| Campo | Tipo | Descrição |
-|-------|------|-----------|
-| `id` | INT (PK) | Identificador único |
-| `nome` | VARCHAR(100) | Nome completo |
-| `cpf` | VARCHAR(14) | Documento |
-| `data_nascimento` | DATE | Data de nascimento |
+    PRODUTOS {
+        int produto_id PK
+        varchar nome
+        decimal preco
+        int estoque
+    }
 
----
+    PEDIDOS {
+        int pedido_id PK
+        int cliente_id FK
+        date data_pedido
+        decimal valor_total
+    }
 
-### **🟩 Tabela: Contatos**
-| Campo | Tipo | Descrição |
-|-------|------|-----------|
-| `id` | INT (PK) | Identificador único |
-| `pessoa_id` | INT (FK) | Relacionado a Pessoas |
-| `email` | VARCHAR(100) | Email |
-| `telefone` | VARCHAR(20) | Número de telefone |
+    ITENS_PEDIDO {
+        int item_id PK
+        int pedido_id FK
+        int produto_id FK
+        int quantidade
+    }
+```
 
----
+### Tabelas
 
-### **🟧 Tabela: Endereços**
-| Campo | Tipo | Descrição |
-|-------|------|-----------|
-| `id` | INT (PK) | Identificador único |
-| `pessoa_id` | INT (FK) | Relacionado a Pessoas |
-| `rua` | VARCHAR(100) | Nome da rua |
-| `numero` | INT | Número da residência |
-| `cidade` | VARCHAR(100) | Cidade |
-| `estado` | VARCHAR(50) | Estado |
+| Tabela | Descrição |
+|---|---|
+| `Clientes` | Nome, e-mail e telefone dos clientes |
+| `Produtos` | Nome, preço e estoque dos produtos |
+| `Pedidos` | Pedido, cliente, data e valor total |
+| `Itens_Pedido` | Itens de cada pedido, com produto e quantidade |
 
----
+## Script
 
-## **🗺️ Modelo Conceitual / DER**
+O arquivo `banco de dados.sql` contém:
 
-> *(Insira aqui o print do seu diagrama do MySQL Workbench)*  
-> Exemplo de estrutura:  
-- Pessoas (1) → (N) Contatos  
-- Pessoas (1) → (N) Endereços  
+1. Criação do banco `cafeteria_aroma`.
+2. Criação das tabelas com chaves primárias e estrangeiras.
+3. Inserção de clientes, produtos, pedidos e itens.
+4. Consultas de clientes, produtos e pedidos.
+5. Atualização de estoque.
+6. Exclusão de cliente.
+7. Consultas com `JOIN` para pedidos e itens.
 
----
+## Como executar
 
-## **💻 Script SQL**
+### MySQL Workbench
+
+1. Abra o MySQL Workbench e conecte-se ao servidor.
+2. Vá em **File → Open SQL Script** e selecione `banco de dados.sql`.
+3. Execute o script completo.
+4. Atualize o painel **Schemas** para ver o banco `cafeteria_aroma`.
+
+### Linha de comando
+
+```bash
+mysql -u root -p < "banco de dados.sql"
+```
+
+Ou, dentro do MySQL:
 
 ```sql
-CREATE DATABASE modelo_estudo;
-USE modelo_estudo;
+SOURCE caminho/para/banco de dados.sql;
+```
 
-CREATE TABLE pessoas (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(100),
-    cpf VARCHAR(14),
-    data_nascimento DATE
-);
+## Consultas de exemplo
 
-CREATE TABLE contatos (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    pessoa_id INT,
-    email VARCHAR(100),
-    telefone VARCHAR(20),
-    FOREIGN KEY (pessoa_id) REFERENCES pessoas(id)
-);
+```sql
+-- Pedidos com o nome do cliente
+SELECT
+    p.pedido_id,
+    c.nome AS cliente,
+    p.data_pedido,
+    p.valor_total
+FROM Pedidos p
+JOIN Clientes c ON p.cliente_id = c.cliente_id;
 
-CREATE TABLE enderecos (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    pessoa_id INT,
-    rua VARCHAR(100),
-    numero INT,
-    cidade VARCHAR(100),
-    estado VARCHAR(50),
-    FOREIGN KEY (pessoa_id) REFERENCES pessoas(id)
-);
+-- Itens de cada pedido
+SELECT
+    i.pedido_id,
+    pr.nome AS produto,
+    i.quantidade
+FROM Itens_Pedido i
+JOIN Produtos pr ON i.produto_id = pr.produto_id;
+```
 
+## Observações
+
+- O script usa `CREATE DATABASE` e `USE`, portanto execute com um usuário com permissão de criação.
+- O `DELETE` de cliente é apenas demonstrativo; em um banco real, avalie usar `ON DELETE CASCADE` ou restringir a exclusão.
+- O modelo pode evoluir com status do pedido, forma de pagamento e controle de estoque transacional.
+
+## Tecnologias
+
+- MySQL 8
+- MySQL Workbench
+- SQL (DDL e DML)
+
+---
+
+Atividade desenvolvida para o curso de **Análise e Desenvolvimento de Sistemas — Senac**.
